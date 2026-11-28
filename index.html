@@ -380,6 +380,10 @@ U('sdHour', 'Alcohol (needs ABV)', 'Std drinks per hour worked (set wage in ⚙)
 U('minSd', 'Alcohol (needs ABV)', 'Work minutes per std drink (set wage in ⚙)', m => drinksOf(m) && settings.wage > 0 ? (m.price / drinksOf(m)) / settings.wage * 60 : null,
   v => v < 60 ? v.toFixed(1) + ' min worked / drink' : (v / 60).toFixed(2) + ' h worked / drink', 'min', 'wage');
 
+// "ABV% per loonie": cans x ABV% / price, with each can counted as a 355 mL equivalent so bigger cans count for more.
+U('abvLoonie', 'Alcohol (needs ABV)', 'ABV% per loonie (more is better)', m => m.abv ? (m.totalMl / 355) * m.abv / m.price : null, v => v.toFixed(2) + ' ABV% / loonie', 'max');
+U('abvHour', 'Alcohol (needs ABV)', 'ABV% per hour worked (set wage in ⚙)', m => m.abv && settings.wage > 0 ? (m.totalMl / 355) * m.abv / (m.price / settings.wage) : null, v => v.toFixed(1) + ' ABV% / hour worked', 'max', 'wage');
+
 volUnit('perKeg', 'Fun', '$ per keg (50 L)', 50000, '/ keg');
 U('canLoonie', 'Fun', 'Cans per loonie (more is better)', m => m.cans / m.price, v => v.toFixed(2) + ' cans / loonie', 'max');
 U('canToonie', 'Fun', 'Cans per toonie (more is better)', m => m.cans / m.price * 2, v => v.toFixed(2) + ' cans / toonie', 'max');
