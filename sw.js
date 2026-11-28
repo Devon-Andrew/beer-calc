@@ -1,5 +1,5 @@
 // Bump VERSION on every release so phones drop the old cache.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'beercalc-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
@@ -18,6 +18,7 @@ self.addEventListener('activate', e => {
 // Stale-while-revalidate: serve instantly from cache, refresh in the background.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== self.location.origin) return; // price feed etc.: always go to the network
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(e.request, { ignoreSearch: true }).then(hit => {

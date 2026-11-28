@@ -160,10 +160,13 @@ dialog .hint{font-size:.8rem;color:var(--muted);margin:8px 0 0}
 
 <dialog id="setDlg">
   <h3>Settings</h3>
-  <p class="hint">Used only by the silly units. Stored on this phone only.</p>
-  <label style="margin-top:10px">1 Bitcoin = $ CAD<input id="sBtc" inputmode="decimal" placeholder="e.g. 120000"></label>
-  <label style="margin-top:8px">Your hourly wage, take-home ($)<input id="sWage" inputmode="decimal" placeholder="e.g. 25"></label>
-  <p class="hint">Type the Bitcoin price yourself: the app is offline and never looks anything up.</p>
+  <label style="margin-top:10px">Your hourly wage, take-home ($)<input id="sWage" inputmode="decimal" placeholder="e.g. 25"></label>
+  <label style="flex-direction:row;align-items:center;gap:8px;margin-top:12px;font-size:.9rem">
+    <input id="sAuto" type="checkbox" style="width:auto;min-height:0"> Fetch the Bitcoin price when the app opens
+  </label>
+  <p class="hint" id="btcStatus"></p>
+  <button id="btcRefresh" class="ghost" type="button" style="margin-top:6px">Refresh Bitcoin price now</button>
+  <p class="hint">That price request is the only thing the app ever sends over the network: no cookies, no referrer, none of your beer data. It goes to Coinbase, with CoinGecko as a backup.</p>
   <div class="btns">
     <span></span>
     <span style="display:flex;gap:8px">
@@ -322,7 +325,8 @@ let custom = LS.get('bc_custom', []);          // [{n, a}]
 let saved = LS.get('bc_saved', []);            // [{id,name,store,cans,ml,price,abv,hist:[{p,t}],t}]
 let session = SS.get('bc_session', []);        // [{id,name,store,cans,ml,price,abv,ts,saved}]
 let abvMap = LS.get('bc_abv', {});             // remembered ABV per beer (lowercase name)
-let settings = LS.get('bc_settings', { btc: 0, wage: 0 });
+let settings = Object.assign({ wage: 0, btcAuto: true }, LS.get('bc_settings', {}));
+let btc = LS.get('bc_btc', { p: 0, t: 0 }); // last Bitcoin price in CAD and when we got it
 let unitId = LS.get('bc_unit', LS.get('bc_sort', 'perL'));
 
 const persist = () => {
@@ -351,35 +355,25 @@ volUnit('per355', 'Metric', '$ per 355 mL can', 355, '/ 355 mL');
 volUnit('per473', 'Metric', '$ per 473 mL tall can', 473, '/ 473 mL');
 volUnit('per500', 'Metric', '$ per 500 mL', 500, '/ 500 mL');
 U('perCan', 'Metric', '$ per can (as bought)', m => m.price / m.cans, v => mny(v) + ' / can');
+U('mlPer1', 'Metric', 'mL per $1 (more is better)', m => m.totalMl / m.price, v => Math.round(v) + ' mL / $1', 'max');
 
 volUnit('perUsOz', 'US / Imperial', '$ per US fl oz', 29.5735, '/ US fl oz');
-volUnit('perImpOz', 'US / Imperial', '$ per imperial fl oz', 28.4131, '/ imp fl oz');
-volUnit('per12oz', 'US / Imperial', '$ per 12 oz (US can)', 354.882, '/ 12 oz');
 volUnit('per16oz', 'US / Imperial', '$ per US pint (16 oz)', 473.176, '/ US pint');
 volUnit('perImpPint', 'US / Imperial', '$ per imperial pint (20 oz)', 568.261, '/ imp pint');
-volUnit('perUsGal', 'US / Imperial', '$ per US gallon', 3785.41, '/ US gal');
-volUnit('perImpGal', 'US / Imperial', '$ per imperial gallon', 4546.09, '/ imp gal');
 
 U('perSd', 'Alcohol (needs ABV)', '$ per standard drink (Canada)', m => m.eth ? m.price / (m.eth / STD_ML) : null, v => mny(v) + ' / drink');
-U('perUsSd', 'Alcohol (needs ABV)', '$ per US standard drink', m => m.eth ? m.price / (m.eth / 17.74) : null, v => mny(v) + ' / US drink');
 U('perLEth', 'Alcohol (needs ABV)', '$ per litre of pure alcohol', m => m.eth ? m.price / (m.eth / 1000) : null, v => mny(v) + ' / L ethanol');
-U('perOzEth', 'Alcohol (needs ABV)', '$ per fl oz of pure alcohol', m => m.eth ? m.price / (m.eth / 29.5735) : null, v => mny(v) + ' / oz ethanol');
 
-volUnit('perKeg', 'Silly', '$ per Ontario keg (50 L)', 50000, '/ keg');
-volUnit('perHalf', 'Silly', '$ per half-barrel keg (15.5 gal)', 58673.9, '/ half-barrel');
-volUnit('perPony', 'Silly', '$ per pony keg (7.75 gal)', 29336.9, '/ pony keg');
-volUnit('perTub', 'Silly', '$ per bathtub (150 L)', 150000, '/ bathtub');
-volUnit('perOil', 'Silly', '$ per barrel of oil (159 L)', 158987, '/ oil barrel');
-volUnit('perPool', 'Silly', '$ per Olympic swimming pool', 2.5e9, '/ pool');
-U('toonie', 'Silly', 'Toonies per can', m => m.price / m.cans / 2, v => v.toFixed(2) + ' toonies / can');
-U('mlPer1', 'Silly', 'mL per $1 (more is better)', m => m.totalMl / m.price, v => Math.round(v) + ' mL / $1', 'max');
-U('cansPer20', 'Silly', 'Cans per $20 bill (more is better)', m => m.cans / m.price * 20, v => v.toFixed(1) + ' cans / $20', 'max');
-U('minCan', 'Silly', 'Work time per can (set wage in ⚙)', m => settings.wage > 0 ? (m.price / m.cans) / settings.wage * 60 : null,
+volUnit('perKeg', 'Fun', '$ per keg (50 L)', 50000, '/ keg');
+U('canLoonie', 'Fun', 'Cans per loonie (more is better)', m => m.cans / m.price, v => v.toFixed(2) + ' cans / loonie', 'max');
+U('canToonie', 'Fun', 'Cans per toonie (more is better)', m => m.cans / m.price * 2, v => v.toFixed(2) + ' cans / toonie', 'max');
+U('cansPer20', 'Fun', 'Cans per $20 bill (more is better)', m => m.cans / m.price * 20, v => v.toFixed(1) + ' cans / $20', 'max');
+U('minCan', 'Fun', 'Work time per can (set wage in ⚙)', m => settings.wage > 0 ? (m.price / m.cans) / settings.wage * 60 : null,
   v => v < 60 ? v.toFixed(1) + ' min / can' : (v / 60).toFixed(2) + ' h / can', 'min', 'wage');
-U('hrsCase', 'Silly', 'Work hours per case (set wage in ⚙)', m => settings.wage > 0 ? m.price / settings.wage : null, v => v.toFixed(2) + ' h / case', 'min', 'wage');
-U('satsL', 'Silly', 'Sats per litre ₿ (set price in ⚙)', m => settings.btc > 0 ? m.price / (m.totalMl / 1000) / settings.btc * 1e8 : null,
+U('hrsCase', 'Fun', 'Work hours per case (set wage in ⚙)', m => settings.wage > 0 ? m.price / settings.wage : null, v => v.toFixed(2) + ' h / case', 'min', 'wage');
+U('satsL', 'Fun', 'Sats per litre ₿ (live price)', m => btc.p > 0 ? m.price / (m.totalMl / 1000) / btc.p * 1e8 : null,
   v => Math.round(v).toLocaleString('en-CA') + ' sats / L', 'min', 'btc');
-U('btcKeg', 'Silly', '₿ per Ontario keg (set price in ⚙)', m => settings.btc > 0 ? m.price / (m.totalMl / 50000) / settings.btc : null,
+U('btcKeg', 'Fun', '₿ per keg (50 L, live price)', m => btc.p > 0 ? m.price / (m.totalMl / 50000) / btc.p : null,
   v => '₿' + v.toFixed(6) + ' / keg', 'min', 'btc');
 
 const curUnit = () => UNITS.find(u => u.id === unitId) || UNITS[0];
@@ -389,8 +383,13 @@ function fillUnitSelect(sel) {
   const list = UNITS.slice().sort((a, b) => unitSortKey(a).localeCompare(unitSortKey(b), undefined, { sensitivity: 'base', numeric: true }));
   sel.innerHTML = list.map(u => '<option value="' + u.id + '">' + esc(u.label) + '</option>').join('');
 }
+function needMet(u) {
+  if (u.need === 'btc') return btc.p > 0;
+  if (u.need === 'wage') return settings.wage > 0;
+  return true;
+}
 function needHint(u) {
-  if (u.need === 'btc') return 'Set the Bitcoin price in ⚙ Settings first';
+  if (u.need === 'btc') return 'No Bitcoin price yet: open the app online once (see ⚙ Settings)';
   if (u.need === 'wage') return 'Set your hourly wage in ⚙ Settings first';
   return '';
 }
@@ -672,16 +671,58 @@ $('#dDelete').addEventListener('click', () => {
   persist(); closeDlg(); renderAll();
 });
 
-// ---------- settings ----------
+// ---------- settings + Bitcoin price ----------
+const BTC_SOURCES = [
+  { url: 'https://api.coinbase.com/v2/prices/BTC-CAD/spot', parse: j => parseFloat(j.data.amount) },
+  { url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=cad', parse: j => parseFloat(j.bitcoin.cad) }
+];
+async function fetchBtc() {
+  if (typeof fetch !== 'function') return false;
+  for (const src of BTC_SOURCES) {
+    try {
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), 6000) : null;
+      const r = await fetch(src.url, { signal: ctl ? ctl.signal : undefined, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (timer) clearTimeout(timer);
+      if (!r.ok) continue;
+      const p = src.parse(await r.json());
+      if (isFinite(p) && p > 0) {
+        btc = { p, t: Date.now() };
+        LS.set('bc_btc', btc);
+        renderAll(); btcStatus();
+        return true;
+      }
+    } catch (e) { /* offline or blocked: try the next source */ }
+  }
+  return false;
+}
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60);
+  return h < 48 ? h + ' h ago' : Math.round(h / 24) + ' days ago';
+}
+function btcStatus() {
+  $('#btcStatus').textContent = btc.p > 0
+    ? 'Bitcoin: $' + Math.round(btc.p).toLocaleString('en-CA') + ' CAD, updated ' + ago(btc.t)
+    : 'No Bitcoin price yet.';
+}
 $('#setBtn').addEventListener('click', () => {
-  $('#sBtc').value = settings.btc > 0 ? settings.btc : '';
   $('#sWage').value = settings.wage > 0 ? settings.wage : '';
+  $('#sAuto').checked = settings.btcAuto !== false;
+  btcStatus();
   openDlg($('#setDlg'));
+});
+$('#btcRefresh').addEventListener('click', async () => {
+  $('#btcStatus').textContent = 'Fetching…';
+  const got = await fetchBtc();
+  if (!got) { btcStatus(); toast("Couldn't reach the price feed. Showing the last saved price."); }
 });
 $('#sCancel').addEventListener('click', () => closeDlgEl($('#setDlg')));
 $('#sSave').addEventListener('click', () => {
-  const b = num($('#sBtc').value), w = num($('#sWage').value);
-  settings = { btc: b > 0 ? b : 0, wage: w > 0 ? w : 0 };
+  const w = num($('#sWage').value);
+  settings = { wage: w > 0 ? w : 0, btcAuto: $('#sAuto').checked };
   persist(); closeDlgEl($('#setDlg')); renderAll(); toast('Settings saved');
 });
 
@@ -696,7 +737,10 @@ $('#tabSaved').addEventListener('click', () => showTab(true));
 ['#sortKey', '#sortKey2'].forEach(s => $(s).addEventListener('change', ev => {
   unitId = ev.target.value; persist(); renderAll();
   const u = curUnit();
-  if (u.need && !(settings[u.need] > 0)) toast(needHint(u));
+  if (u.need && !needMet(u)) {
+    toast(needHint(u));
+    if (u.need === 'btc') fetchBtc().then(got => { if (!got) toast("Couldn't reach the Bitcoin price feed. It needs a connection once."); });
+  }
 }));
 $('#search').addEventListener('input', renderSaved);
 
@@ -755,6 +799,7 @@ buildChips('#mlChips', SIZES, '#ml');
 renderBeerSelect('');
 renderTicker();
 renderAll();
+if (settings.btcAuto !== false) fetchBtc();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
