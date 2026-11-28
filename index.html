@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b45309">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beer Calc">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Beer Case Calc</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1c1917;--muted:#78716c;--line:#e7e5e4;--pri:#b45309;--pri-t:#fff;--good:#15803d;--goodbg:#dcfce7;--bad:#b91c1c;--field:#fafaf9}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--card:#1f1c19;--text:#f5f5f4;--muted:#a8a29e;--line:#34302c;--pri:#f59e0b;--pri-t:#1c1917;--good:#4ade80;--goodbg:#14301f;--bad:#f87171;--field:#171513}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--pri);color:var(--pri-t);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header h1{margin:0;font-size:1.15rem}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:1;padding:14px 8px;border:0;background:none;color:var(--muted);font-size:1rem;font-weight:600;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+label,.lbl{font-size:.8rem;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:999px;padding:8px 14px;font-size:.95rem;min-height:40px}
+.chip.on{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+button{font:inherit;cursor:pointer}
+.primary{background:var(--pri);color:var(--pri-t);border:0;border-radius:12px;padding:14px;font-weight:700;font-size:1rem;min-height:48px}
+.primary:disabled{opacity:.45}
+.ghost{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:.9rem;min-height:40px}
+.danger{color:var(--bad);border-color:var(--bad)}
+.live{background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:12px;min-height:64px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.live .big{font-size:1.7rem;font-weight:800}
+.live .sub{color:var(--muted);font-size:.9rem}
+.live .beat{color:var(--good);font-weight:700;font-size:.9rem}
+.head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;gap:8px;flex-wrap:wrap}
+.head h2{margin:0;font-size:1.05rem}
+.head .tools{display:flex;gap:6px;align-items:center}
+.head select{width:auto;min-height:40px;padding:8px 10px;font-size:.9rem}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:stretch}
+.row.best{border-color:var(--good);background:linear-gradient(var(--goodbg),var(--goodbg)),var(--card)}
+.row .main{flex:1;min-width:0}
+.row .name{font-weight:700;overflow-wrap:anywhere}
+.row .meta{color:var(--muted);font-size:.85rem;margin-top:2px}
+.row .nums{text-align:right;white-space:nowrap}
+.row .perL{font-size:1.25rem;font-weight:800}
+.row .small{color:var(--muted);font-size:.8rem}
+.badge{display:inline-block;background:var(--good);color:#fff;font-size:.68rem;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts .ghost{padding:6px 10px;min-height:34px;font-size:.85rem}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:.95rem}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(92vw,420px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{margin:0 0 4px}
+dialog .hist{font-size:.85rem;color:var(--muted);margin:8px 0;max-height:140px;overflow:auto}
+dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#292524;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>🍺 Beer Case Calc</h1></header>
+<nav class="tabs">
+  <button id="tabCalc" class="on" type="button">Calculator</button>
+  <button id="tabSaved" type="button">Saved <span id="savedCount"></span></button>
+</nav>
+
+<main>
+<section id="viewCalc">
+  <div class="card">
+    <label>Beer
+      <select id="beer"></select>
+    </label>
+    <input id="newName" placeholder="New beer name" autocomplete="off" hidden>
+    <label>Store (optional)
+      <input id="store" list="stores" placeholder="e.g. Beer Store, LCBO" autocomplete="off">
+    </label>
+    <datalist id="stores"></datalist>
+
+    <div class="lbl">Cans / bottles per case</div>
+    <div class="chips" id="cansChips"></div>
+    <input id="cans" inputmode="numeric" placeholder="Count" aria-label="Cans per case">
+
+    <div class="lbl">mL per can</div>
+    <div class="chips" id="mlChips"></div>
+    <input id="ml" inputmode="decimal" placeholder="mL" aria-label="mL per can">
+
+    <div class="row2">
+      <label>Price ($)<input id="price" inputmode="decimal" placeholder="0.00"></label>
+      <label>ABV % (optional)<input id="abv" inputmode="decimal" placeholder="5.0"></label>
+    </div>
+
+    <div id="live" class="live"></div>
+    <button id="addBtn" class="primary" type="button">Add to comparison</button>
+  </div>
+
+  <div class="head">
+    <h2>This session</h2>
+    <div class="tools">
+      <select id="sortKey" aria-label="Sort by">
+        <option value="perL">Sort: $/L</option>
+        <option value="perSd">Sort: $/drink</option>
+      </select>
+      <button id="clearSession" class="ghost" type="button">Clear</button>
+    </div>
+  </div>
+  <div id="sessionList" class="list"></div>
+</section>
+
+<section id="viewSaved" hidden>
+  <div class="head" style="margin-top:4px">
+    <h2>Saved log</h2>
+    <div class="tools"><select id="sortKey2" aria-label="Sort by">
+      <option value="perL">Sort: $/L</option>
+      <option value="perSd">Sort: $/drink</option>
+    </select></div>
+  </div>
+  <input id="search" type="search" placeholder="Search beer or store">
+  <div id="savedList" class="list" style="margin-top:10px"></div>
+  <div class="foot">
+    <button id="exportBtn" class="ghost" type="button">Export JSON</button>
+    <button id="importBtn" class="ghost" type="button">Import JSON</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <h3 id="dName"></h3>
+  <div id="dMeta" class="small" style="color:var(--muted);font-size:.85rem"></div>
+  <label style="margin-top:10px">New price ($)<input id="dPrice" inputmode="decimal"></label>
+  <label style="margin-top:8px">Store<input id="dStore" list="stores" autocomplete="off"></label>
+  <div class="hist" id="dHist"></div>
+  <div class="btns">
+    <button id="dDelete" class="ghost danger" type="button">Delete</button>
+    <span style="display:flex;gap:8px">
+      <button id="dCancel" class="ghost" type="button">Cancel</button>
+      <button id="dSave" class="primary" type="button" style="padding:8px 16px;min-height:40px">Save</button>
+    </span>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+
+const STD_ML = 17.05; // Canadian standard drink: 17.05 mL pure alcohol
+const DEFAULTS = [
+  ["Alexander Keith's IPA", 5], ["Bud Light", 4], ["Budweiser", 5], ["Coors Light", 4],
+  ["Corona Extra", 4.6], ["Kokanee", 5], ["Labatt Blue", 5], ["Labatt Blue Light", 4],
+  ["Lakeport Pilsner", null], ["Michelob Ultra", null], ["Molson Canadian", 5],
+  ["Molson Export", 5], ["Moosehead Lager", 5], ["Sleeman Original Draught", 5],
+  ["Stella Artois", 5]
+].map(([n, a]) => ({ n, a }));
+const CAN_COUNTS = [6, 12, 15, 18, 24, 30];
+const SIZES = [330, 341, 355, 473, 500];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : NaN; };
+const money = x => '$' + x.toFixed(2);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const store = (area) => ({
+  get(k, d) { try { const v = area().getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { area().setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+});
+const LS = store(() => localStorage);
+const SS = store(() => sessionStorage);
+
+let custom = LS.get('bc_custom', []);   // [{n, a}]
+let saved = LS.get('bc_saved', []);     // [{id,name,store,cans,ml,price,abv,hist:[{p,t}],t}]
+let session = SS.get('bc_session', []); // [{id,name,store,cans,ml,price,abv,ts,saved}]
+let sortKey = LS.get('bc_sort', 'perL');
+
+const persist = () => { LS.set('bc_custom', custom); LS.set('bc_saved', saved); SS.set('bc_session', session); LS.set('bc_sort', sortKey); };
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+// ---------- calculations ----------
+function metrics(e) {
+  const totalMl = e.cans * e.ml;
+  const L = totalMl / 1000;
+  const drinks = e.abv ? totalMl * e.abv / 100 / STD_ML : null;
+  return { L, perL: e.price / L, perCan: e.price / e.cans, perSd: drinks ? e.price / drinks : null };
+}
+const keyOf = e => [e.name, e.store || '', e.cans, e.ml].join('|').toLowerCase();
+function sorted(list, key) {
+  return list.slice().sort((a, b) => {
+    const x = metrics(a)[key], y = metrics(b)[key];
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return x - y;
+  });
+}
+
+// ---------- beer dropdown ----------
+function allBeers() {
+  const m = new Map();
+  DEFAULTS.forEach(b => m.set(b.n.toLowerCase(), b));
+  custom.forEach(b => m.set(b.n.toLowerCase(), b));
+  return [...m.values()].sort((a, b) => a.n.localeCompare(b.n, undefined, { sensitivity: 'base' }));
+}
+function renderBeerSelect(selected) {
+  const sel = $('#beer');
+  const opts = ['<option value="" disabled hidden' + (selected ? '' : ' selected') + '>Choose beer…</option>',
+                '<option value="__new">＋ Add new beer…</option>'];
+  allBeers().forEach(b => opts.push('<option value="' + esc(b.n) + '"' + (b.n === selected ? ' selected' : '') + '>' + esc(b.n) + '</option>'));
+  sel.innerHTML = opts.join('');
+}
+function currentName() {
+  const v = $('#beer').value;
+  return v === '__new' ? $('#newName').value.trim() : v;
+}
+$('#beer').addEventListener('change', () => {
+  const v = $('#beer').value;
+  const isNew = v === '__new';
+  $('#newName').hidden = !isNew;
+  if (isNew) { $('#newName').focus(); $('#abv').value = ''; }
+  else {
+    const b = allBeers().find(x => x.n === v);
+    $('#abv').value = b && b.a ? b.a : '';
+  }
+  updateLive();
+});
+
+// ---------- form ----------
+function buildChips(id, values, input) {
+  const box = $(id);
+  box.innerHTML = values.map(v => '<button type="button" class="chip" data-v="' + v + '">' + v + '</button>').join('');
+  box.addEventListener('click', ev => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    $(input).value = b.dataset.v; syncChips(); updateLive();
+  });
+}
+function syncChips() {
+  document.querySelectorAll('#cansChips .chip').forEach(c => c.classList.toggle('on', c.dataset.v === $('#cans').value.trim()));
+  document.querySelectorAll('#mlChips .chip').forEach(c => c.classList.toggle('on', c.dataset.v === $('#ml').value.trim()));
+}
+function readForm() {
+  const name = currentName();
+  const cans = num($('#cans').value), ml = num($('#ml').value), price = num($('#price').value);
+  const abvRaw = $('#abv').value.trim();
+  const abv = abvRaw === '' ? null : num(abvRaw);
+  let err = '';
+  if (!name) err = 'Choose or enter a beer name';
+  else if (!(cans > 0)) err = 'Enter the number of cans';
+  else if (!(ml > 0)) err = 'Enter mL per can';
+  else if (!(price > 0)) err = 'Enter the price';
+  else if (abv !== null && !(abv >= 0 && abv <= 100)) err = 'ABV must be 0–100';
+  return { err, v: { name, store: $('#store').value.trim(), cans, ml, price, abv: abv || null } };
+}
+function updateLive() {
+  const box = $('#live');
+  const cans = num($('#cans').value), ml = num($('#ml').value), price = num($('#price').value);
+  const abv = num($('#abv').value);
+  if (!(cans > 0 && ml > 0 && price > 0)) {
+    box.innerHTML = '<div class="sub">Enter count, size and price to see the price per litre.</div>'; return;
+  }
+  const m = metrics({ cans, ml, price, abv: abv > 0 ? abv : null });
+  let h = '<div class="big">' + money(m.perL) + ' / L</div>';
+  h += '<div class="sub">' + money(m.perCan) + ' per can · ' + m.L.toFixed(2) + ' L total' +
+       (m.perSd != null ? ' · ' + money(m.perSd) + ' per std drink' : '') + '</div>';
+  if (session.length) {
+    const best = Math.min(...session.map(e => metrics(e).perL));
+    const diff = (1 - m.perL / best) * 100;
+    if (m.perL < best) h += '<div class="beat">Beats session best by ' + diff.toFixed(1) + '%</div>';
+  }
+  box.innerHTML = h;
+}
+['#cans', '#ml', '#price', '#abv', '#newName'].forEach(s => $(s).addEventListener('input', () => { syncChips(); updateLive(); }));
+
+// ---------- rows ----------
+function rowHTML(e, bestVal, key, where) {
+  const m = metrics(e);
+  const val = m[key];
+  const isBest = val != null && bestVal != null && Math.abs(val - bestVal) < 1e-9;
+  const diff = val != null && bestVal ? ((val / bestVal - 1) * 100) : null;
+  let h = '<div class="row' + (isBest ? ' best' : '') + '" data-id="' + esc(e.id) + '"><div class="main">';
+  h += '<div class="name">' + esc(e.name) + (isBest ? '<span class="badge">BEST</span>' : '') + '</div>';
+  h += '<div class="meta">' + e.cans + ' × ' + e.ml + ' mL' + (e.store ? ' · ' + esc(e.store) : '') +
+       (e.abv ? ' · ' + e.abv + '%' : '') + '</div>';
+  h += '<div class="meta">' + money(e.price) + ' case' + (diff != null && !isBest ? ' · +' + diff.toFixed(1) + '% vs best' : '') +
+       (where === 'saved' && e.hist && e.hist.length > 1 ? ' · updated ' + fmtDate(e.hist[e.hist.length - 1].t) : '') + '</div>';
+  h += '<div class="acts">';
+  if (where === 'session') {
+    h += e.saved ? '<button class="ghost" disabled>Saved ✓</button>' : '<button class="ghost" data-act="save">Save</button>';
+    h += '<button class="ghost" data-act="remove">Remove</button>';
+  } else {
+    h += '<button class="ghost" data-act="edit">Edit price</button>';
+  }
+  h += '</div></div><div class="nums"><div class="perL">' + money(m.perL) + '</div><div class="small">per L</div>' +
+       '<div class="small">' + money(m.perCan) + ' / can</div>' +
+       (m.perSd != null ? '<div class="small">' + money(m.perSd) + ' / drink</div>' : '') + '</div></div>';
+  return h;
+}
+function bestOf(list, key) {
+  const vals = list.map(e => metrics(e)[key]).filter(v => v != null);
+  return vals.length ? Math.min(...vals) : null;
+}
+function renderSession() {
+  const box = $('#sessionList');
+  if (!session.length) { box.innerHTML = '<div class="empty">Nothing yet. Add a few cases above to compare them side by side.</div>'; return; }
+  const best = bestOf(session, sortKey);
+  box.innerHTML = sorted(session, sortKey).map(e => rowHTML(e, best, sortKey, 'session')).join('');
+}
+function renderSaved() {
+  const q = $('#search').value.trim().toLowerCase();
+  const list = saved.filter(e => !q || (e.name + ' ' + (e.store || '')).toLowerCase().includes(q));
+  $('#savedCount').textContent = saved.length ? '(' + saved.length + ')' : '';
+  const box = $('#savedList');
+  if (!list.length) { box.innerHTML = '<div class="empty">' + (saved.length ? 'No matches.' : 'Nothing saved yet. Use Save on a comparison row.') + '</div>'; return; }
+  const best = bestOf(list, sortKey);
+  box.innerHTML = sorted(list, sortKey).map(e => rowHTML(e, best, sortKey, 'saved')).join('');
+}
+function renderStores() {
+  const set = new Set();
+  saved.concat(session).forEach(e => e.store && set.add(e.store));
+  $('#stores').innerHTML = [...set].sort().map(s => '<option value="' + esc(s) + '">').join('');
+}
+function renderAll() {
+  $('#sortKey').value = sortKey; $('#sortKey2').value = sortKey;
+  renderSession(); renderSaved(); renderStores(); updateLive();
+}
+
+// ---------- actions ----------
+function ensureBeer(name, abv) {
+  if (allBeers().some(b => b.n.toLowerCase() === name.toLowerCase())) return name;
+  custom.push({ n: name, a: abv || null });
+  return name;
+}
+$('#addBtn').addEventListener('click', () => {
+  const f = readForm();
+  if (f.err) { toast(f.err); return; }
+  const name = ensureBeer(f.v.name, f.v.abv);
+  const wasNew = $('#beer').value === '__new';
+  session.push(Object.assign({ id: uid(), ts: Date.now() }, f.v, { name }));
+  persist();
+  if (wasNew) { renderBeerSelect(name); $('#newName').hidden = true; $('#newName').value = ''; }
+  $('#price').value = '';
+  renderAll();
+});
+
+function saveFromSession(id) {
+  const e = session.find(x => x.id === id); if (!e) return;
+  const now = Date.now();
+  const s = saved.find(x => keyOf(x) === keyOf(e));
+  if (s) {
+    if (s.price !== e.price) { s.hist.push({ p: e.price, t: now }); s.price = e.price; toast('Price updated on saved entry'); }
+    else toast('Already saved');
+    if (e.abv) s.abv = e.abv;
+  } else {
+    saved.push({ id: uid(), name: e.name, store: e.store, cans: e.cans, ml: e.ml, price: e.price, abv: e.abv, hist: [{ p: e.price, t: now }], t: now });
+    toast('Saved');
+  }
+  e.saved = true; persist(); renderAll();
+}
+$('#sessionList').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const id = b.closest('.row').dataset.id;
+  if (b.dataset.act === 'save') saveFromSession(id);
+  if (b.dataset.act === 'remove') { session = session.filter(x => x.id !== id); persist(); renderAll(); }
+});
+$('#clearSession').addEventListener('click', () => { session = []; persist(); renderAll(); });
+
+let editId = null;
+function openEdit(id) {
+  const e = saved.find(x => x.id === id); if (!e) return;
+  editId = id;
+  $('#dName').textContent = e.name;
+  $('#dMeta').textContent = e.cans + ' × ' + e.ml + ' mL' + (e.abv ? ' · ' + e.abv + '%' : '');
+  $('#dPrice').value = e.price.toFixed(2);
+  $('#dStore').value = e.store || '';
+  $('#dHist').innerHTML = e.hist.slice().reverse().map(h => fmtDate(h.t) + ' — ' + money(h.p)).map(esc).join('<br>');
+  const d = $('#dlg');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+$('#savedList').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-act="edit"]'); if (!b) return;
+  openEdit(b.closest('.row').dataset.id);
+});
+const closeDlg = () => { const d = $('#dlg'); if (d.close) d.close(); else d.removeAttribute('open'); editId = null; };
+$('#dCancel').addEventListener('click', closeDlg);
+$('#dSave').addEventListener('click', () => {
+  const e = saved.find(x => x.id === editId); if (!e) return closeDlg();
+  const p = num($('#dPrice').value);
+  if (!(p > 0)) { toast('Enter a valid price'); return; }
+  if (p !== e.price) { e.hist.push({ p, t: Date.now() }); e.price = p; }
+  e.store = $('#dStore').value.trim();
+  persist(); closeDlg(); renderAll(); toast('Updated');
+});
+$('#dDelete').addEventListener('click', () => {
+  saved = saved.filter(x => x.id !== editId);
+  persist(); closeDlg(); renderAll();
+});
+
+// ---------- tabs, sort, search ----------
+function showTab(saved_) {
+  $('#viewCalc').hidden = saved_; $('#viewSaved').hidden = !saved_;
+  $('#tabCalc').classList.toggle('on', !saved_); $('#tabSaved').classList.toggle('on', saved_);
+  if (saved_) renderSaved();
+}
+$('#tabCalc').addEventListener('click', () => showTab(false));
+$('#tabSaved').addEventListener('click', () => showTab(true));
+['#sortKey', '#sortKey2'].forEach(s => $(s).addEventListener('change', ev => { sortKey = ev.target.value; persist(); renderAll(); }));
+$('#search').addEventListener('input', renderSaved);
+
+// ---------- export / import ----------
+$('#exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ app: 'beer-calc', v: 1, saved, custom }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'beer-calc-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.app !== 'beer-calc' || !Array.isArray(d.saved)) throw new Error('bad file');
+      let added = 0;
+      d.saved.forEach(e => {
+        if (!e || !e.name || !(e.price > 0) || !(e.cans > 0) || !(e.ml > 0)) return;
+        const clean = { id: String(e.id || uid()), name: String(e.name), store: String(e.store || ''), cans: +e.cans, ml: +e.ml, price: +e.price, abv: e.abv ? +e.abv : null,
+          hist: Array.isArray(e.hist) && e.hist.length ? e.hist.map(h => ({ p: +h.p, t: +h.t })) : [{ p: +e.price, t: Date.now() }], t: +e.t || Date.now() };
+        const ex = saved.find(x => x.id === clean.id || keyOf(x) === keyOf(clean));
+        if (!ex) { saved.push(clean); added++; }
+      });
+      (d.custom || []).forEach(b => { if (b && b.n && !allBeers().some(x => x.n.toLowerCase() === String(b.n).toLowerCase())) custom.push({ n: String(b.n), a: b.a ? +b.a : null }); });
+      persist(); renderBeerSelect($('#beer').value && $('#beer').value !== '__new' ? $('#beer').value : ''); renderAll();
+      toast('Imported ' + added + ' new entries');
+    } catch (e) { toast('Not a valid Beer Calc file'); }
+    ev.target.value = '';
+  };
+  r.readAsText(f);
+});
+
+// ---------- init ----------
+buildChips('#cansChips', CAN_COUNTS, '#cans');
+buildChips('#mlChips', SIZES, '#ml');
+renderBeerSelect('');
+renderAll();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

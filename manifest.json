@@ -1,0 +1,15 @@
+{
+  "name": "Beer Case Calc",
+  "short_name": "Beer Calc",
+  "description": "Compare beer case prices per litre. Works fully offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#b45309",
+  "theme_color": "#b45309",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
