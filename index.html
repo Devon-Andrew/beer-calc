@@ -18,11 +18,17 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 body{padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--pri);color:var(--pri-t);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header{background:var(--pri);color:var(--pri-t);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center}
 header h1{margin:0;font-size:1.15rem}
+.gear{background:none;border:1px solid currentColor;color:inherit;border-radius:10px;min-width:40px;min-height:40px;font-size:1.2rem;opacity:.9}
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .tabs button{flex:1;padding:14px 8px;border:0;background:none;color:var(--muted);font-size:1rem;font-weight:600;border-bottom:3px solid transparent}
 .tabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+.ticker{overflow:hidden;background:#292524;color:#fde68a;white-space:nowrap;cursor:pointer;font-size:.92rem;border-bottom:1px solid #000}
+.ticker .track{display:inline-block;padding:9px 0;animation:tick var(--dur,600s) linear infinite;will-change:transform}
+.ticker.paused .track{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker{white-space:normal}.ticker .track{animation:none;display:block;padding:9px 14px}}
 main{max-width:560px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 label,.lbl{font-size:.8rem;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
@@ -34,29 +40,32 @@ input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0}
 .chip.on{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
 button{font:inherit;cursor:pointer}
 .primary{background:var(--pri);color:var(--pri-t);border:0;border-radius:12px;padding:14px;font-weight:700;font-size:1rem;min-height:48px}
-.primary:disabled{opacity:.45}
 .ghost{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font-size:.9rem;min-height:40px}
 .danger{color:var(--bad);border-color:var(--bad)}
 .live{background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:12px;min-height:64px;display:flex;flex-direction:column;gap:4px;justify-content:center}
-.live .big{font-size:1.7rem;font-weight:800}
+.live .big{font-size:1.6rem;font-weight:800;overflow-wrap:anywhere}
 .live .sub{color:var(--muted);font-size:.9rem}
 .live .beat{color:var(--good);font-weight:700;font-size:.9rem}
 .head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;gap:8px;flex-wrap:wrap}
 .head h2{margin:0;font-size:1.05rem}
-.head .tools{display:flex;gap:6px;align-items:center}
-.head select{width:auto;min-height:40px;padding:8px 10px;font-size:.9rem}
+.head .tools{display:flex;gap:6px;align-items:center;min-width:0}
+.head select{width:auto;max-width:56vw;min-height:40px;padding:8px 10px;font-size:.9rem;text-overflow:ellipsis}
 .list{display:flex;flex-direction:column;gap:8px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:stretch}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .row.best{border-color:var(--good);background:linear-gradient(var(--goodbg),var(--goodbg)),var(--card)}
 .row .main{flex:1;min-width:0}
 .row .name{font-weight:700;overflow-wrap:anywhere}
 .row .meta{color:var(--muted);font-size:.85rem;margin-top:2px}
-.row .nums{text-align:right;white-space:nowrap}
-.row .perL{font-size:1.25rem;font-weight:800}
-.row .small{color:var(--muted);font-size:.8rem}
+.row .nums{text-align:right;max-width:46%}
+.row .big{font-size:1.1rem;font-weight:800;overflow-wrap:anywhere}
+.row .small{color:var(--muted);font-size:.78rem}
 .badge{display:inline-block;background:var(--good);color:#fff;font-size:.68rem;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 .acts{display:flex;gap:6px;margin-top:8px}
 .acts .ghost{padding:6px 10px;min-height:34px;font-size:.85rem}
+.chart{flex:1 1 100%;border-top:1px dashed var(--line);padding-top:8px}
+.chart .note{font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.chart svg{width:100%;height:auto;display:block}
+.up{color:var(--bad);font-weight:700}.down{color:var(--good);font-weight:700}.flat{color:var(--muted);font-weight:700}
 .empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:.95rem}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(92vw,420px);padding:16px}
@@ -64,16 +73,21 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h3{margin:0 0 4px}
 dialog .hist{font-size:.85rem;color:var(--muted);margin:8px 0;max-height:140px;overflow:auto}
 dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#292524;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+dialog .hint{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#292524;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
-<header><h1>🍺 Beer Case Calc</h1></header>
+<header>
+  <h1>🍺 Beer Case Calc</h1>
+  <button id="setBtn" class="gear" type="button" aria-label="Settings">⚙</button>
+</header>
 <nav class="tabs">
   <button id="tabCalc" class="on" type="button">Calculator</button>
   <button id="tabSaved" type="button">Saved <span id="savedCount"></span></button>
 </nav>
+<div id="ticker" class="ticker" title="Tap to pause"><div class="track" id="tickerTrack"></div></div>
 
 <main>
 <section id="viewCalc">
@@ -107,10 +121,7 @@ dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
   <div class="head">
     <h2>This session</h2>
     <div class="tools">
-      <select id="sortKey" aria-label="Sort by">
-        <option value="perL">Sort: $/L</option>
-        <option value="perSd">Sort: $/drink</option>
-      </select>
+      <select id="sortKey" aria-label="Unit to compare by"></select>
       <button id="clearSession" class="ghost" type="button">Clear</button>
     </div>
   </div>
@@ -120,10 +131,7 @@ dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
 <section id="viewSaved" hidden>
   <div class="head" style="margin-top:4px">
     <h2>Saved log</h2>
-    <div class="tools"><select id="sortKey2" aria-label="Sort by">
-      <option value="perL">Sort: $/L</option>
-      <option value="perSd">Sort: $/drink</option>
-    </select></div>
+    <div class="tools"><select id="sortKey2" aria-label="Unit to compare by"></select></div>
   </div>
   <input id="search" type="search" placeholder="Search beer or store">
   <div id="savedList" class="list" style="margin-top:10px"></div>
@@ -137,7 +145,7 @@ dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
 
 <dialog id="dlg">
   <h3 id="dName"></h3>
-  <div id="dMeta" class="small" style="color:var(--muted);font-size:.85rem"></div>
+  <div id="dMeta" style="color:var(--muted);font-size:.85rem"></div>
   <label style="margin-top:10px">New price ($)<input id="dPrice" inputmode="decimal"></label>
   <label style="margin-top:8px">Store<input id="dStore" list="stores" autocomplete="off"></label>
   <div class="hist" id="dHist"></div>
@@ -150,66 +158,262 @@ dialog .btns{display:flex;gap:8px;justify-content:space-between;margin-top:12px}
   </div>
 </dialog>
 
+<dialog id="setDlg">
+  <h3>Settings</h3>
+  <p class="hint">Used only by the silly units. Stored on this phone only.</p>
+  <label style="margin-top:10px">1 Bitcoin = $ CAD<input id="sBtc" inputmode="decimal" placeholder="e.g. 120000"></label>
+  <label style="margin-top:8px">Your hourly wage, take-home ($)<input id="sWage" inputmode="decimal" placeholder="e.g. 25"></label>
+  <p class="hint">Type the Bitcoin price yourself: the app is offline and never looks anything up.</p>
+  <div class="btns">
+    <span></span>
+    <span style="display:flex;gap:8px">
+      <button id="sCancel" class="ghost" type="button">Cancel</button>
+      <button id="sSave" class="primary" type="button" style="padding:8px 16px;min-height:40px">Save</button>
+    </span>
+  </div>
+</dialog>
+
 <div id="toast" role="status"></div>
 
 <script>
 (() => {
 'use strict';
 
-const STD_ML = 17.05; // Canadian standard drink: 17.05 mL pure alcohol
-const DEFAULTS = [
-  ["Alexander Keith's IPA", 5], ["Bud Light", 4], ["Budweiser", 5], ["Coors Light", 4],
-  ["Corona Extra", 4.6], ["Kokanee", 5], ["Labatt Blue", 5], ["Labatt Blue Light", 4],
-  ["Lakeport Pilsner", null], ["Michelob Ultra", null], ["Molson Canadian", 5],
-  ["Molson Export", 5], ["Moosehead Lager", 5], ["Sleeman Original Draught", 5],
-  ["Stella Artois", 5]
-].map(([n, a]) => ({ n, a }));
+const STD_ML = 17.05; // Canadian standard drink: 17.05 mL of pure alcohol
+
+// ---------- beers sold in Ontario (typical brands; add any others with "+ Add new beer") ----------
+const BEER_NAMES = [
+  "Alexander Keith's IPA","Amstel Light","Amsterdam Boneshaker IPA","Asahi Super Dry","Bass Pale Ale","Beau's Lug Tread",
+  "Beck's","Black Oak Nut Brown Ale","Bitburger","Blue Moon Belgian White","Boddingtons Pub Ale","Brick Waterloo Dark",
+  "BrewDog Punk IPA","Bud Light","Budweiser","Budweiser Budvar","Busch","Busch Light","Cameron's Auburn Ale","Chimay Blue",
+  "Cobra","Collective Arts Ransack IPA","Colt 45","Coors Banquet","Coors Light","Corona Extra","Corona Premier",
+  "Creemore Springs Premium Lager","Dogfish Head 60 Minute IPA","Dos Equis Lager","Duvel","Efes Pilsner","Erdinger Weissbier",
+  "Flying Monkeys Hoptical Illusion","Franziskaner Hefe-Weisse","Fuller's London Pride","Goose Island IPA","Great Lakes Crazy Canuck",
+  "Guinness Draught","Heineken","Henderson Best Bitter","Hoegaarden","Hop City Barking Squirrel","Kilkenny","Kingfisher",
+  "Kirin Ichiban","Kokanee","Labatt 50","Labatt Blue","Labatt Blue Light","Labatt Maximum Ice","Labatt Wildcat","Lagunitas IPA",
+  "Lakeport Pilsner","Leffe Blonde","Lech Premium","Muskoka Mad Tom IPA","Michelob Ultra","Mill Street Organic","Mill Street Tankhouse Ale",
+  "Miller Genuine Draft","Miller High Life","Miller Lite","Modelo Especial","Molson Canadian","Molson Canadian 67","Molson Dry",
+  "Molson Export","Molson Golden","Moosehead Lager","Moretti","Muskoka Cream Ale","Muskoka Detour","Negra Modelo","Newcastle Brown Ale",
+  "Nickel Brook Headstock IPA","Nickel Brook Naughty Neighbour","Okanagan Spring Pale Ale","Old Milwaukee","Old Vienna","Pabst Blue Ribbon",
+  "Pacifico","Paulaner Hefe-Weissbier","Peroni Nastro Azzurro","Pilsner Urquell","Railway City Dead Elm IPA","Red Stripe",
+  "Rickard's Red","Rickard's White","Rolling Rock","Samuel Adams Boston Lager","Sapporo Premium","Sierra Nevada Pale Ale","Singha",
+  "Sleeman Clear","Sleeman Cream Ale","Sleeman Honey Brown","Sleeman Original Draught","Sleeman Silver Creek","Smithwick's","Sol",
+  "Staropramen","Steam Whistle Pilsner","Stella Artois","Tecate","Tiger","Tsingtao","Wellington County Arkell Best Bitter",
+  "Warsteiner","Zywiec"
+];
+// Only ABVs I'm reasonably sure of (plus Old Milwaukee at 4.9 from you). Anything you type is remembered per beer.
+const DEFAULT_ABV = {
+  "alexander keith's ipa":5,"bud light":4,"budweiser":5,"coors light":4,"corona extra":4.6,"kokanee":5,"labatt blue":5,
+  "labatt blue light":4,"molson canadian":5,"molson export":5,"moosehead lager":5,"sleeman original draught":5,"stella artois":5,
+  "old milwaukee":4.9
+};
+const DEFAULTS = BEER_NAMES.map(n => ({ n, a: DEFAULT_ABV[n.toLowerCase()] ?? null }));
 const CAN_COUNTS = [6, 12, 15, 18, 24, 30];
 const SIZES = [330, 341, 355, 473, 500];
+
+// ---------- words of wisdom ----------
+const QUOTES = [
+  "Every great journey begins with a first beer and a questionable decision.",
+  "Today's goals: stand up, sit down, repeat. Tomorrow's goals: apologize.",
+  "Believe in yourself. Nobody else believes you when you say 'one more.'",
+  "Drink like nobody's watching. Somebody is. They're filming.",
+  "Fall down seven times, get up eight. Fall down a ninth time for the group chat.",
+  "The early bird gets the worm. The late bird gets the poutine.",
+  "Dream big. Text small. Delete everything in the morning.",
+  "You miss 100% of the shots you don't take. You also miss 100% of the shots you do. Cheers.",
+  "Never give up. Unless it's a bar tab. Then give up and tell no one.",
+  "A journey of a thousand beers begins with a single 'just one.'",
+  "Wisdom comes with age. Hangovers come with wisdom. Hence I'm very wise on Saturdays.",
+  "I dance like everyone is watching and cheering. Nobody is. Doesn't matter.",
+  "Stay humble. Stay hydrated. Stay near a bathroom.",
+  "Today's forecast: 100% chance of 'I know a guy.'",
+  "Work hard, play hard, nap on someone else's couch.",
+  "The best things in life are free. The second best are $2.10 each by the case.",
+  "Winners never quit. Quitters never win. Drunks never remember.",
+  "Opportunity knocks once. Fortune knocks twice. I knock over the lamp.",
+  "Live. Laugh. Lose the left shoe.",
+  "My love language is splitting the nachos.",
+  "Discipline is just remembering which fridge the beer is in.",
+  "Don't count the days, make the days count. Or just count the cans. They're easier.",
+  "I'm on a seafood diet. I see food, I order it at 1 a.m.",
+  "Behind every great idea is a napkin and a regret.",
+  "A true friend holds your hair back. A great friend holds the last slice.",
+  "Courage is walking into the party. Wisdom is leaving before the karaoke. I have neither.",
+  "Carpe diem. Seize the day. Seize the snack drawer.",
+  "I don't always make good decisions, but when I do, someone else made them for me.",
+  "Plan ahead: tomorrow you'll be sorry. Plan more: bring Gatorade.",
+  "Every cloud has a silver lining. Every case has a better price per litre.",
+  "Be the energy you want to attract. Unless that energy is trying to arm-wrestle a vending machine.",
+  "It's not a hangover, it's a life update.",
+  "What doesn't kill you makes you stronger. What doesn't kill you at karaoke makes you a legend.",
+  "Today I will be productive. Anyway, here's a cold one.",
+  "The universe whispers. I'm too loud to hear it.",
+  "Home is where the snacks are. Also the couch. Mostly the couch.",
+  "Trust the process. The process is a wheelbarrow, a dare, and 'hold my beer.'",
+  "Make today so good your future self texts you just the word 'WHY.'",
+  "Slow down and smell the roses. Then sneeze and apologize to the roses.",
+  "Good things come to those who wait. Better things come to those who ordered pizza.",
+  "I'm not lost, I'm taking the scenic route through three backyards.",
+  "A balanced diet is a beer in each hand and a chip in your pocket.",
+  "Never underestimate a person with a cooler and a dream.",
+  "Experience is what you get when you didn't get what you wanted. A hangover is what you get when you did.",
+  "Do something today your future self will laugh at. Then pretend it was on purpose.",
+  "Tough times don't last. Tough guys do, until the second round of wings.",
+  "Be the person your dog thinks you are. Or at least the one the dog is okay sleeping next to.",
+  "Teamwork makes the dream work. Teamwork also makes the beer run.",
+  "If at first you don't succeed, blame the lighting.",
+  "Ask not what your country can do for you. Ask who's got the bottle opener.",
+  "I got 99 problems and 98 of them are fixed by a nap.",
+  "May your cooler be cold and your phone have 90% battery.",
+  "The journey is the destination. The destination is the porta-potty line.",
+  "Keep calm and ask who brought the good chips.",
+  "Think outside the box. Then trip over the box.",
+  "Nothing ruins a good night like the sun coming up.",
+  "Be like a duck: calm on top, paddling like crazy to find your shoes.",
+  "My doctor said I need to cut back. I said I'd cut the grass. We're both still waiting.",
+  "Life doesn't come with a manual. It comes with a garage fridge.",
+  "Reach for the stars. Settle for the bar fridge.",
+  "Wake up. Kick butt. Kick the cooler. Apologize to the cooler.",
+  "You're one dumb idea away from the best story at the next party.",
+  "Be careful what you wish for. I wished for pizza and now I own nine.",
+  "Hope is a decent breakfast but a terrible hangover cure. Water, buddy. Water.",
+  "I came, I saw, I forgot where I parked. Luckily I walked.",
+  "Be yourself. Unless you're the guy doing the worm. Then be literally anyone else.",
+  "Success is just failing upward in a very confident voice.",
+  "Nobody remembers who won the argument at 2 a.m. Everybody remembers who cried at the jukebox.",
+  "A wise man once said nothing, because he was asleep in the hot tub.",
+  "Today's mood: one hot dog away from being a better person.",
+  "Sometimes you eat the burger. Sometimes the burger eats you. Last night was a tie.",
+  "The sky's the limit. The deck railing is also a limit. I learned this.",
+  "I put the 'fun' in 'funnel' and the 'oops' in 'group photo.'",
+  "Say yes to new adventures. Say no to the guy selling a 'guaranteed' lottery ticket.",
+  "Genius is 1% inspiration, 99% perspiration, and 100% 'where did my jacket go.'",
+  "If you can't stand the heat, get out of the kitchen. If you can't stand the line, sit on the curb.",
+  "Remember: it's not stealing if you were absolutely certain it was your cooler.",
+  "The group chat never forgets. Neither does Gary.",
+  "Treat every day like it's your birthday. Expect the same level of regret.",
+  "An apple a day keeps the doctor away. A beer a day keeps the neighbours talking.",
+  "Eat, sleep, repeat. Skip the sleep. Add the eat.",
+  "Some people have a plan B. I have a plan 'whatever's in the fridge.'",
+  "Gravity: it's not just a law, it's a suggestion I keep testing.",
+  "Be a pineapple: stand tall, wear a crown, and be sweet on the inside. Also avoid the pizza argument.",
+  "Never trust a man who says 'I'll only stay for one.' Especially when it's him.",
+  "Retirement plan: a lawn chair, a cooler, and an opinion about everything."
+];
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : NaN; };
 const money = x => '$' + x.toFixed(2);
+const mny = v => v >= 1000 ? '$' + Math.round(v).toLocaleString('en-CA') : v >= 1 ? '$' + v.toFixed(2) : v >= 0.1 ? '$' + v.toFixed(3) : '$' + Number(v.toPrecision(2));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-const store = (area) => ({
+const mkStore = area => ({
   get(k, d) { try { const v = area().getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { area().setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
 });
-const LS = store(() => localStorage);
-const SS = store(() => sessionStorage);
+const LS = mkStore(() => localStorage);
+const SS = mkStore(() => sessionStorage);
 
-let custom = LS.get('bc_custom', []);   // [{n, a}]
-let saved = LS.get('bc_saved', []);     // [{id,name,store,cans,ml,price,abv,hist:[{p,t}],t}]
-let session = SS.get('bc_session', []); // [{id,name,store,cans,ml,price,abv,ts,saved}]
-let sortKey = LS.get('bc_sort', 'perL');
+let custom = LS.get('bc_custom', []);          // [{n, a}]
+let saved = LS.get('bc_saved', []);            // [{id,name,store,cans,ml,price,abv,hist:[{p,t}],t}]
+let session = SS.get('bc_session', []);        // [{id,name,store,cans,ml,price,abv,ts,saved}]
+let abvMap = LS.get('bc_abv', {});             // remembered ABV per beer (lowercase name)
+let settings = LS.get('bc_settings', { btc: 0, wage: 0 });
+let unitId = LS.get('bc_unit', LS.get('bc_sort', 'perL'));
 
-const persist = () => { LS.set('bc_custom', custom); LS.set('bc_saved', saved); SS.set('bc_session', session); LS.set('bc_sort', sortKey); };
+const persist = () => {
+  LS.set('bc_custom', custom); LS.set('bc_saved', saved); SS.set('bc_session', session);
+  LS.set('bc_abv', abvMap); LS.set('bc_settings', settings); LS.set('bc_unit', unitId);
+};
 
 let toastTimer;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+const openDlg = d => { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+const closeDlgEl = d => { if (d.close) d.close(); else d.removeAttribute('open'); };
+
+// ---------- units ----------
+const UNITS = [];
+const U = (id, group, label, f, fmt, dir, need) => UNITS.push({ id, group, label, f, fmt, dir: dir || 'min', need });
+const volUnit = (id, group, label, ml, suffix) => U(id, group, label, m => m.price / (m.totalMl / ml), v => mny(v) + ' ' + suffix);
+
+volUnit('perL', 'Metric', '$ per litre', 1000, '/ L');
+volUnit('per100', 'Metric', '$ per 100 mL', 100, '/ 100 mL');
+volUnit('perMl', 'Metric', '$ per mL', 1, '/ mL');
+volUnit('per341', 'Metric', '$ per 341 mL bottle', 341, '/ 341 mL');
+volUnit('per355', 'Metric', '$ per 355 mL can', 355, '/ 355 mL');
+volUnit('per473', 'Metric', '$ per 473 mL tall can', 473, '/ 473 mL');
+volUnit('per500', 'Metric', '$ per 500 mL', 500, '/ 500 mL');
+U('perCan', 'Metric', '$ per can (as bought)', m => m.price / m.cans, v => mny(v) + ' / can');
+
+volUnit('perUsOz', 'US / Imperial', '$ per US fl oz', 29.5735, '/ US fl oz');
+volUnit('perImpOz', 'US / Imperial', '$ per imperial fl oz', 28.4131, '/ imp fl oz');
+volUnit('per12oz', 'US / Imperial', '$ per 12 oz (US can)', 354.882, '/ 12 oz');
+volUnit('per16oz', 'US / Imperial', '$ per US pint (16 oz)', 473.176, '/ US pint');
+volUnit('perImpPint', 'US / Imperial', '$ per imperial pint (20 oz)', 568.261, '/ imp pint');
+volUnit('perUsGal', 'US / Imperial', '$ per US gallon', 3785.41, '/ US gal');
+volUnit('perImpGal', 'US / Imperial', '$ per imperial gallon', 4546.09, '/ imp gal');
+
+U('perSd', 'Alcohol (needs ABV)', '$ per standard drink (Canada)', m => m.eth ? m.price / (m.eth / STD_ML) : null, v => mny(v) + ' / drink');
+U('perUsSd', 'Alcohol (needs ABV)', '$ per US standard drink', m => m.eth ? m.price / (m.eth / 17.74) : null, v => mny(v) + ' / US drink');
+U('perLEth', 'Alcohol (needs ABV)', '$ per litre of pure alcohol', m => m.eth ? m.price / (m.eth / 1000) : null, v => mny(v) + ' / L ethanol');
+U('perOzEth', 'Alcohol (needs ABV)', '$ per fl oz of pure alcohol', m => m.eth ? m.price / (m.eth / 29.5735) : null, v => mny(v) + ' / oz ethanol');
+
+volUnit('perKeg', 'Silly', '$ per Ontario keg (50 L)', 50000, '/ keg');
+volUnit('perHalf', 'Silly', '$ per half-barrel keg (15.5 gal)', 58673.9, '/ half-barrel');
+volUnit('perPony', 'Silly', '$ per pony keg (7.75 gal)', 29336.9, '/ pony keg');
+volUnit('perTub', 'Silly', '$ per bathtub (150 L)', 150000, '/ bathtub');
+volUnit('perOil', 'Silly', '$ per barrel of oil (159 L)', 158987, '/ oil barrel');
+volUnit('perPool', 'Silly', '$ per Olympic swimming pool', 2.5e9, '/ pool');
+U('toonie', 'Silly', 'Toonies per can', m => m.price / m.cans / 2, v => v.toFixed(2) + ' toonies / can');
+U('mlPer1', 'Silly', 'mL per $1 (more is better)', m => m.totalMl / m.price, v => Math.round(v) + ' mL / $1', 'max');
+U('cansPer20', 'Silly', 'Cans per $20 bill (more is better)', m => m.cans / m.price * 20, v => v.toFixed(1) + ' cans / $20', 'max');
+U('minCan', 'Silly', 'Work time per can (set wage in ⚙)', m => settings.wage > 0 ? (m.price / m.cans) / settings.wage * 60 : null,
+  v => v < 60 ? v.toFixed(1) + ' min / can' : (v / 60).toFixed(2) + ' h / can', 'min', 'wage');
+U('hrsCase', 'Silly', 'Work hours per case (set wage in ⚙)', m => settings.wage > 0 ? m.price / settings.wage : null, v => v.toFixed(2) + ' h / case', 'min', 'wage');
+U('satsL', 'Silly', 'Sats per litre ₿ (set price in ⚙)', m => settings.btc > 0 ? m.price / (m.totalMl / 1000) / settings.btc * 1e8 : null,
+  v => Math.round(v).toLocaleString('en-CA') + ' sats / L', 'min', 'btc');
+U('btcKeg', 'Silly', '₿ per Ontario keg (set price in ⚙)', m => settings.btc > 0 ? m.price / (m.totalMl / 50000) / settings.btc : null,
+  v => '₿' + v.toFixed(6) + ' / keg', 'min', 'btc');
+
+const curUnit = () => UNITS.find(u => u.id === unitId) || UNITS[0];
+function fillUnitSelect(sel) {
+  const groups = {};
+  UNITS.forEach(u => (groups[u.group] = groups[u.group] || []).push(u));
+  sel.innerHTML = Object.keys(groups).map(g =>
+    '<optgroup label="' + esc(g) + '">' + groups[g].map(u => '<option value="' + u.id + '">' + esc(u.label) + '</option>').join('') + '</optgroup>').join('');
+}
+function needHint(u) {
+  if (u.need === 'btc') return 'Set the Bitcoin price in ⚙ Settings first';
+  if (u.need === 'wage') return 'Set your hourly wage in ⚙ Settings first';
+  return '';
 }
 
 // ---------- calculations ----------
 function metrics(e) {
   const totalMl = e.cans * e.ml;
-  const L = totalMl / 1000;
-  const drinks = e.abv ? totalMl * e.abv / 100 / STD_ML : null;
-  return { L, perL: e.price / L, perCan: e.price / e.cans, perSd: drinks ? e.price / drinks : null };
+  const eth = e.abv ? totalMl * e.abv / 100 : null;
+  return { totalMl, L: totalMl / 1000, price: e.price, cans: e.cans, abv: e.abv, eth,
+           perL: e.price / (totalMl / 1000), perCan: e.price / e.cans, perSd: eth ? e.price / (eth / STD_ML) : null };
 }
 const keyOf = e => [e.name, e.store || '', e.cans, e.ml].join('|').toLowerCase();
-function sorted(list, key) {
+function sorted(list, u) {
   return list.slice().sort((a, b) => {
-    const x = metrics(a)[key], y = metrics(b)[key];
+    const x = u.f(metrics(a)), y = u.f(metrics(b));
     if (x == null && y == null) return 0;
     if (x == null) return 1;
     if (y == null) return -1;
-    return x - y;
+    return u.dir === 'max' ? y - x : x - y;
   });
+}
+function bestOf(list, u) {
+  const vals = list.map(e => u.f(metrics(e))).filter(v => v != null);
+  if (!vals.length) return null;
+  return u.dir === 'max' ? Math.max(...vals) : Math.min(...vals);
 }
 
 // ---------- beer dropdown ----------
@@ -218,6 +422,12 @@ function allBeers() {
   DEFAULTS.forEach(b => m.set(b.n.toLowerCase(), b));
   custom.forEach(b => m.set(b.n.toLowerCase(), b));
   return [...m.values()].sort((a, b) => a.n.localeCompare(b.n, undefined, { sensitivity: 'base' }));
+}
+function abvFor(name) {
+  const k = name.toLowerCase();
+  if (abvMap[k]) return abvMap[k];
+  const b = allBeers().find(x => x.n.toLowerCase() === k);
+  return b && b.a ? b.a : '';
 }
 function renderBeerSelect(selected) {
   const sel = $('#beer');
@@ -235,10 +445,7 @@ $('#beer').addEventListener('change', () => {
   const isNew = v === '__new';
   $('#newName').hidden = !isNew;
   if (isNew) { $('#newName').focus(); $('#abv').value = ''; }
-  else {
-    const b = allBeers().find(x => x.n === v);
-    $('#abv').value = b && b.a ? b.a : '';
-  }
+  else $('#abv').value = abvFor(v);
   updateLive();
 });
 
@@ -273,33 +480,82 @@ function updateLive() {
   const cans = num($('#cans').value), ml = num($('#ml').value), price = num($('#price').value);
   const abv = num($('#abv').value);
   if (!(cans > 0 && ml > 0 && price > 0)) {
-    box.innerHTML = '<div class="sub">Enter count, size and price to see the price per litre.</div>'; return;
+    box.innerHTML = '<div class="sub">Enter count, size and price to see the unit price.</div>'; return;
   }
+  const u = curUnit();
   const m = metrics({ cans, ml, price, abv: abv > 0 ? abv : null });
-  let h = '<div class="big">' + money(m.perL) + ' / L</div>';
-  h += '<div class="sub">' + money(m.perCan) + ' per can · ' + m.L.toFixed(2) + ' L total' +
-       (m.perSd != null ? ' · ' + money(m.perSd) + ' per std drink' : '') + '</div>';
-  if (session.length) {
-    const best = Math.min(...session.map(e => metrics(e).perL));
-    const diff = (1 - m.perL / best) * 100;
-    if (m.perL < best) h += '<div class="beat">Beats session best by ' + diff.toFixed(1) + '%</div>';
+  const v = u.f(m);
+  let h;
+  if (v == null) h = '<div class="sub">' + esc(needHint(u) || 'Enter the ABV to use this unit') + '</div>';
+  else h = '<div class="big">' + esc(u.fmt(v)) + '</div>';
+  h += '<div class="sub">' + money(m.perL) + ' / L · ' + money(m.perCan) + ' per can · ' + m.L.toFixed(2) + ' L total' +
+       (m.perSd != null ? ' · ' + money(m.perSd) + ' / std drink' : '') + '</div>';
+  if (v != null && session.length) {
+    const best = bestOf(session, u);
+    if (best != null) {
+      const beats = u.dir === 'max' ? v > best : v < best;
+      if (beats) {
+        const pct = u.dir === 'max' ? (v / best - 1) * 100 : (1 - v / best) * 100;
+        h += '<div class="beat">Beats session best by ' + pct.toFixed(1) + '%</div>';
+      }
+    }
   }
   box.innerHTML = h;
 }
 ['#cans', '#ml', '#price', '#abv', '#newName'].forEach(s => $(s).addEventListener('input', () => { syncChips(); updateLive(); }));
 
+// ---------- price history chart ----------
+function chartHTML(e) {
+  const h = (e.hist && e.hist.length) ? e.hist : [{ p: e.price, t: e.t || Date.now() }];
+  const n = h.length, W = 300, H = 100, pl = 14, pr = 14, pt = 22, pb = 22;
+  const now = Date.now();
+  const t0 = h[0].t, t1 = Math.max(now, h[n - 1].t), span = Math.max(t1 - t0, 1);
+  const ps = h.map(x => x.p), lo = Math.min(...ps), hi = Math.max(...ps);
+  const ih = H - pt - pb, iw = W - pl - pr;
+  const X = t => pl + (t - t0) / span * iw;
+  const Y = p => hi === lo ? pt + ih / 2 : pt + (1 - (p - lo) / (hi - lo)) * ih;
+  let d = 'M' + X(h[0].t).toFixed(1) + ' ' + Y(h[0].p).toFixed(1);
+  for (let i = 1; i < n; i++) d += ' H' + X(h[i].t).toFixed(1) + ' V' + Y(h[i].p).toFixed(1);
+  d += ' H' + X(t1).toFixed(1);
+  const idx = new Set([0, n - 1, ps.indexOf(lo), ps.indexOf(hi)]);
+  let pts = '', labels = '';
+  h.forEach((x, i) => {
+    pts += '<circle cx="' + X(x.t).toFixed(1) + '" cy="' + Y(x.p).toFixed(1) + '" r="3.2" fill="var(--pri)"/>';
+    if (idx.has(i)) {
+      const px = X(x.t);
+      const anchor = px < 50 ? 'start' : px > W - 50 ? 'end' : 'middle';
+      labels += '<text x="' + px.toFixed(1) + '" y="' + (Y(x.p) - 7).toFixed(1) + '" text-anchor="' + anchor + '" font-size="10" font-weight="700" style="fill:var(--text)">' + money(x.p) + '</text>';
+    }
+  });
+  const dates = '<text x="' + pl + '" y="' + (H - 6) + '" font-size="9" style="fill:var(--muted)">' + esc(fmtDate(t0)) + '</text>' +
+    (t1 - t0 > 86400000 ? '<text x="' + (W - pr) + '" y="' + (H - 6) + '" text-anchor="end" font-size="9" style="fill:var(--muted)">' + esc(fmtDate(t1)) + '</text>' : '');
+  let note;
+  if (n > 1) {
+    const diff = h[n - 1].p - h[0].p, pct = diff / h[0].p * 100;
+    const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+    note = '<span class="' + cls + '">' + (diff > 0 ? '▲ +' : diff < 0 ? '▼ −' : '■ ') + money(Math.abs(diff)) +
+           ' (' + (diff > 0 ? '+' : diff < 0 ? '−' : '') + Math.abs(pct).toFixed(1) + '%)</span> since ' + esc(fmtDate(t0));
+  } else {
+    note = 'Tracking since ' + esc(fmtDate(t0)) + '. Update the price later to see a trend.';
+  }
+  const aria = 'Case price history: ' + h.map(x => money(x.p) + ' on ' + fmtDate(x.t)).join(', ');
+  return '<div class="chart"><div class="note">Case price over time · ' + note + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(aria) + '">' +
+    '<line x1="' + pl + '" y1="' + (H - pb + 4) + '" x2="' + (W - pr) + '" y2="' + (H - pb + 4) + '" style="stroke:var(--line)" stroke-width="1"/>' +
+    '<path d="' + d + '" fill="none" stroke="var(--pri)" stroke-width="2" stroke-linejoin="round"/>' + pts + labels + dates + '</svg></div>';
+}
+
 // ---------- rows ----------
-function rowHTML(e, bestVal, key, where) {
+function rowHTML(e, best, u, where) {
   const m = metrics(e);
-  const val = m[key];
-  const isBest = val != null && bestVal != null && Math.abs(val - bestVal) < 1e-9;
-  const diff = val != null && bestVal ? ((val / bestVal - 1) * 100) : null;
+  const val = u.f(m);
+  const isBest = val != null && best != null && Math.abs(val - best) <= Math.abs(best) * 1e-9 + 1e-12;
+  const diff = val != null && best ? (u.dir === 'max' ? (best / val - 1) : (val / best - 1)) * 100 : null;
   let h = '<div class="row' + (isBest ? ' best' : '') + '" data-id="' + esc(e.id) + '"><div class="main">';
   h += '<div class="name">' + esc(e.name) + (isBest ? '<span class="badge">BEST</span>' : '') + '</div>';
-  h += '<div class="meta">' + e.cans + ' × ' + e.ml + ' mL' + (e.store ? ' · ' + esc(e.store) : '') +
-       (e.abv ? ' · ' + e.abv + '%' : '') + '</div>';
+  h += '<div class="meta">' + e.cans + ' × ' + e.ml + ' mL' + (e.store ? ' · ' + esc(e.store) : '') + (e.abv ? ' · ' + e.abv + '%' : '') + '</div>';
   h += '<div class="meta">' + money(e.price) + ' case' + (diff != null && !isBest ? ' · +' + diff.toFixed(1) + '% vs best' : '') +
-       (where === 'saved' && e.hist && e.hist.length > 1 ? ' · updated ' + fmtDate(e.hist[e.hist.length - 1].t) : '') + '</div>';
+       (where === 'saved' && e.hist && e.hist.length > 1 ? ' · updated ' + esc(fmtDate(e.hist[e.hist.length - 1].t)) : '') + '</div>';
   h += '<div class="acts">';
   if (where === 'session') {
     h += e.saved ? '<button class="ghost" disabled>Saved ✓</button>' : '<button class="ghost" data-act="save">Save</button>';
@@ -307,29 +563,31 @@ function rowHTML(e, bestVal, key, where) {
   } else {
     h += '<button class="ghost" data-act="edit">Edit price</button>';
   }
-  h += '</div></div><div class="nums"><div class="perL">' + money(m.perL) + '</div><div class="small">per L</div>' +
-       '<div class="small">' + money(m.perCan) + ' / can</div>' +
-       (m.perSd != null ? '<div class="small">' + money(m.perSd) + ' / drink</div>' : '') + '</div></div>';
-  return h;
-}
-function bestOf(list, key) {
-  const vals = list.map(e => metrics(e)[key]).filter(v => v != null);
-  return vals.length ? Math.min(...vals) : null;
+  h += '</div></div><div class="nums">';
+  if (val == null) h += '<div class="big">—</div><div class="small">' + esc(needHint(u) ? 'see ⚙ Settings' : 'needs ABV') + '</div>';
+  else h += '<div class="big">' + esc(u.fmt(val)) + '</div>';
+  if (u.id !== 'perL') h += '<div class="small">' + money(m.perL) + ' / L</div>';
+  if (u.id !== 'perCan') h += '<div class="small">' + money(m.perCan) + ' / can</div>';
+  if (m.perSd != null && u.id !== 'perSd') h += '<div class="small">' + money(m.perSd) + ' / drink</div>';
+  h += '</div>';
+  if (where === 'saved') h += chartHTML(e);
+  return h + '</div>';
 }
 function renderSession() {
-  const box = $('#sessionList');
+  const box = $('#sessionList'), u = curUnit();
   if (!session.length) { box.innerHTML = '<div class="empty">Nothing yet. Add a few cases above to compare them side by side.</div>'; return; }
-  const best = bestOf(session, sortKey);
-  box.innerHTML = sorted(session, sortKey).map(e => rowHTML(e, best, sortKey, 'session')).join('');
+  const best = bestOf(session, u);
+  box.innerHTML = sorted(session, u).map(e => rowHTML(e, best, u, 'session')).join('');
 }
 function renderSaved() {
+  const u = curUnit();
   const q = $('#search').value.trim().toLowerCase();
   const list = saved.filter(e => !q || (e.name + ' ' + (e.store || '')).toLowerCase().includes(q));
   $('#savedCount').textContent = saved.length ? '(' + saved.length + ')' : '';
   const box = $('#savedList');
   if (!list.length) { box.innerHTML = '<div class="empty">' + (saved.length ? 'No matches.' : 'Nothing saved yet. Use Save on a comparison row.') + '</div>'; return; }
-  const best = bestOf(list, sortKey);
-  box.innerHTML = sorted(list, sortKey).map(e => rowHTML(e, best, sortKey, 'saved')).join('');
+  const best = bestOf(list, u);
+  box.innerHTML = sorted(list, u).map(e => rowHTML(e, best, u, 'saved')).join('');
 }
 function renderStores() {
   const set = new Set();
@@ -337,20 +595,21 @@ function renderStores() {
   $('#stores').innerHTML = [...set].sort().map(s => '<option value="' + esc(s) + '">').join('');
 }
 function renderAll() {
-  $('#sortKey').value = sortKey; $('#sortKey2').value = sortKey;
+  if (!UNITS.some(u => u.id === unitId)) unitId = 'perL';
+  $('#sortKey').value = unitId; $('#sortKey2').value = unitId;
   renderSession(); renderSaved(); renderStores(); updateLive();
 }
 
 // ---------- actions ----------
 function ensureBeer(name, abv) {
-  if (allBeers().some(b => b.n.toLowerCase() === name.toLowerCase())) return name;
-  custom.push({ n: name, a: abv || null });
+  if (!allBeers().some(b => b.n.toLowerCase() === name.toLowerCase())) custom.push({ n: name, a: abv || null });
   return name;
 }
 $('#addBtn').addEventListener('click', () => {
   const f = readForm();
   if (f.err) { toast(f.err); return; }
   const name = ensureBeer(f.v.name, f.v.abv);
+  if (f.v.abv) abvMap[name.toLowerCase()] = f.v.abv;
   const wasNew = $('#beer').value === '__new';
   session.push(Object.assign({ id: uid(), ts: Date.now() }, f.v, { name }));
   persist();
@@ -389,15 +648,14 @@ function openEdit(id) {
   $('#dMeta').textContent = e.cans + ' × ' + e.ml + ' mL' + (e.abv ? ' · ' + e.abv + '%' : '');
   $('#dPrice').value = e.price.toFixed(2);
   $('#dStore').value = e.store || '';
-  $('#dHist').innerHTML = e.hist.slice().reverse().map(h => fmtDate(h.t) + ' — ' + money(h.p)).map(esc).join('<br>');
-  const d = $('#dlg');
-  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  $('#dHist').innerHTML = e.hist.slice().reverse().map(h => esc(fmtDate(h.t) + ' — ' + money(h.p))).join('<br>');
+  openDlg($('#dlg'));
 }
 $('#savedList').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-act="edit"]'); if (!b) return;
   openEdit(b.closest('.row').dataset.id);
 });
-const closeDlg = () => { const d = $('#dlg'); if (d.close) d.close(); else d.removeAttribute('open'); editId = null; };
+const closeDlg = () => { closeDlgEl($('#dlg')); editId = null; };
 $('#dCancel').addEventListener('click', closeDlg);
 $('#dSave').addEventListener('click', () => {
   const e = saved.find(x => x.id === editId); if (!e) return closeDlg();
@@ -412,20 +670,37 @@ $('#dDelete').addEventListener('click', () => {
   persist(); closeDlg(); renderAll();
 });
 
-// ---------- tabs, sort, search ----------
-function showTab(saved_) {
-  $('#viewCalc').hidden = saved_; $('#viewSaved').hidden = !saved_;
-  $('#tabCalc').classList.toggle('on', !saved_); $('#tabSaved').classList.toggle('on', saved_);
-  if (saved_) renderSaved();
+// ---------- settings ----------
+$('#setBtn').addEventListener('click', () => {
+  $('#sBtc').value = settings.btc > 0 ? settings.btc : '';
+  $('#sWage').value = settings.wage > 0 ? settings.wage : '';
+  openDlg($('#setDlg'));
+});
+$('#sCancel').addEventListener('click', () => closeDlgEl($('#setDlg')));
+$('#sSave').addEventListener('click', () => {
+  const b = num($('#sBtc').value), w = num($('#sWage').value);
+  settings = { btc: b > 0 ? b : 0, wage: w > 0 ? w : 0 };
+  persist(); closeDlgEl($('#setDlg')); renderAll(); toast('Settings saved');
+});
+
+// ---------- tabs, unit, search ----------
+function showTab(toSaved) {
+  $('#viewCalc').hidden = toSaved; $('#viewSaved').hidden = !toSaved;
+  $('#tabCalc').classList.toggle('on', !toSaved); $('#tabSaved').classList.toggle('on', toSaved);
+  if (toSaved) renderSaved();
 }
 $('#tabCalc').addEventListener('click', () => showTab(false));
 $('#tabSaved').addEventListener('click', () => showTab(true));
-['#sortKey', '#sortKey2'].forEach(s => $(s).addEventListener('change', ev => { sortKey = ev.target.value; persist(); renderAll(); }));
+['#sortKey', '#sortKey2'].forEach(s => $(s).addEventListener('change', ev => {
+  unitId = ev.target.value; persist(); renderAll();
+  const u = curUnit();
+  if (u.need && !(settings[u.need] > 0)) toast(needHint(u));
+}));
 $('#search').addEventListener('input', renderSaved);
 
 // ---------- export / import ----------
 $('#exportBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ app: 'beer-calc', v: 1, saved, custom }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'beer-calc', v: 1, saved, custom, abv: abvMap }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'beer-calc-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -449,6 +724,7 @@ $('#importFile').addEventListener('change', ev => {
         if (!ex) { saved.push(clean); added++; }
       });
       (d.custom || []).forEach(b => { if (b && b.n && !allBeers().some(x => x.n.toLowerCase() === String(b.n).toLowerCase())) custom.push({ n: String(b.n), a: b.a ? +b.a : null }); });
+      if (d.abv && typeof d.abv === 'object') Object.keys(d.abv).forEach(k => { if (!abvMap[k] && d.abv[k] > 0) abvMap[k] = +d.abv[k]; });
       persist(); renderBeerSelect($('#beer').value && $('#beer').value !== '__new' ? $('#beer').value : ''); renderAll();
       toast('Imported ' + added + ' new entries');
     } catch (e) { toast('Not a valid Beer Calc file'); }
@@ -457,10 +733,25 @@ $('#importFile').addEventListener('change', ev => {
   r.readAsText(f);
 });
 
+// ---------- ticker ----------
+function renderTicker() {
+  const q = QUOTES.slice();
+  for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  const track = $('#tickerTrack');
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { track.textContent = q[0]; return; }
+  const line = q.join('   🍺   ') + '   🍺   ';
+  track.innerHTML = '<span></span><span></span>';
+  track.children[0].textContent = line; track.children[1].textContent = line;
+  track.style.setProperty('--dur', Math.round(line.length * 0.1) + 's'); // roughly 70 px per second
+}
+$('#ticker').addEventListener('click', () => $('#ticker').classList.toggle('paused'));
+
 // ---------- init ----------
+fillUnitSelect($('#sortKey')); fillUnitSelect($('#sortKey2'));
 buildChips('#cansChips', CAN_COUNTS, '#cans');
 buildChips('#mlChips', SIZES, '#ml');
 renderBeerSelect('');
+renderTicker();
 renderAll();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
