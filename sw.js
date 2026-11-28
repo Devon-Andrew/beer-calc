@@ -1,5 +1,5 @@
 // Bump VERSION on every release so phones drop the old cache.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'beercalc-' + VERSION;
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

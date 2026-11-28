@@ -207,6 +207,8 @@ const DEFAULT_ABV = {
   "labatt blue light":4,"molson canadian":5,"molson export":5,"moosehead lager":5,"sleeman original draught":5,"stella artois":5,
   "old milwaukee":4.9
 };
+// Dropdown-only notes: the saved/stored name stays plain.
+const LIST_NOTES = { "old milwaukee": " (best beer ever)" };
 const DEFAULTS = BEER_NAMES.map(n => ({ n, a: DEFAULT_ABV[n.toLowerCase()] ?? null }));
 const CAN_COUNTS = [6, 12, 15, 18, 24, 30];
 const SIZES = [330, 341, 355, 473, 500];
@@ -381,11 +383,11 @@ U('btcKeg', 'Silly', '₿ per Ontario keg (set price in ⚙)', m => settings.btc
   v => '₿' + v.toFixed(6) + ' / keg', 'min', 'btc');
 
 const curUnit = () => UNITS.find(u => u.id === unitId) || UNITS[0];
+// One flat list, alphabetical by the unit itself (the "$ per" lead-in is ignored when sorting).
+const unitSortKey = u => u.label.replace(/^\$ per /, '').replace(/^₿ per /, 'bitcoin per ');
 function fillUnitSelect(sel) {
-  const groups = {};
-  UNITS.forEach(u => (groups[u.group] = groups[u.group] || []).push(u));
-  sel.innerHTML = Object.keys(groups).map(g =>
-    '<optgroup label="' + esc(g) + '">' + groups[g].map(u => '<option value="' + u.id + '">' + esc(u.label) + '</option>').join('') + '</optgroup>').join('');
+  const list = UNITS.slice().sort((a, b) => unitSortKey(a).localeCompare(unitSortKey(b), undefined, { sensitivity: 'base', numeric: true }));
+  sel.innerHTML = list.map(u => '<option value="' + u.id + '">' + esc(u.label) + '</option>').join('');
 }
 function needHint(u) {
   if (u.need === 'btc') return 'Set the Bitcoin price in ⚙ Settings first';
@@ -433,7 +435,7 @@ function renderBeerSelect(selected) {
   const sel = $('#beer');
   const opts = ['<option value="" disabled hidden' + (selected ? '' : ' selected') + '>Choose beer…</option>',
                 '<option value="__new">＋ Add new beer…</option>'];
-  allBeers().forEach(b => opts.push('<option value="' + esc(b.n) + '"' + (b.n === selected ? ' selected' : '') + '>' + esc(b.n) + '</option>'));
+  allBeers().forEach(b => opts.push('<option value="' + esc(b.n) + '"' + (b.n === selected ? ' selected' : '') + '>' + esc(b.n + (LIST_NOTES[b.n.toLowerCase()] || '')) + '</option>'));
   sel.innerHTML = opts.join('');
 }
 function currentName() {
@@ -742,7 +744,7 @@ function renderTicker() {
   const line = q.join('   🍺   ') + '   🍺   ';
   track.innerHTML = '<span></span><span></span>';
   track.children[0].textContent = line; track.children[1].textContent = line;
-  track.style.setProperty('--dur', Math.round(line.length * 0.1) + 's'); // roughly 70 px per second
+  track.style.setProperty('--dur', Math.round(line.length * 0.15) + 's'); // roughly 47 px per second (about a third slower than before)
 }
 $('#ticker').addEventListener('click', () => $('#ticker').classList.toggle('paused'));
 
