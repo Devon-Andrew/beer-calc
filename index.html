@@ -213,7 +213,7 @@ const DEFAULT_ABV = {
 // Dropdown-only notes: the saved/stored name stays plain.
 const LIST_NOTES = { "old milwaukee": " (best beer ever)" };
 const DEFAULTS = BEER_NAMES.map(n => ({ n, a: DEFAULT_ABV[n.toLowerCase()] ?? null }));
-const CAN_COUNTS = [6, 12, 15, 18, 24, 30];
+const CAN_COUNTS = [1, 6, 12, 15, 18, 24, 30, 48, 60];
 const SIZES = [330, 341, 355, 473, 500];
 
 // ---------- words of wisdom ----------
@@ -306,6 +306,13 @@ const QUOTES = [
   "Retirement plan: a lawn chair, a cooler, and an opinion about everything."
 ];
 
+// Only mixed into the banner while the can count is 1.
+const SINGLE_QUOTES = [
+  "Singles... buddy, get it together...",
+  "One can? That's not a purchase, that's a cry for help.",
+  "Buy the case, champ. Your wallet is begging you to stop paying retail for one."
+];
+
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -363,6 +370,15 @@ volUnit('perImpPint', 'US / Imperial', '$ per imperial pint (20 oz)', 568.261, '
 
 U('perSd', 'Alcohol (needs ABV)', '$ per standard drink (Canada)', m => m.eth ? m.price / (m.eth / STD_ML) : null, v => mny(v) + ' / drink');
 U('perLEth', 'Alcohol (needs ABV)', '$ per litre of pure alcohol', m => m.eth ? m.price / (m.eth / 1000) : null, v => mny(v) + ' / L ethanol');
+
+const drinksOf = m => m.eth ? m.eth / STD_ML : null;
+U('sdLoonie', 'Alcohol (needs ABV)', 'Standard drinks per loonie (more is better)', m => drinksOf(m) ? drinksOf(m) / m.price : null, v => v.toFixed(2) + ' drinks / loonie', 'max');
+U('sdToonie', 'Alcohol (needs ABV)', 'Standard drinks per toonie (more is better)', m => drinksOf(m) ? drinksOf(m) / m.price * 2 : null, v => v.toFixed(2) + ' drinks / toonie', 'max');
+U('sd20', 'Alcohol (needs ABV)', 'Standard drinks per $20 bill (more is better)', m => drinksOf(m) ? drinksOf(m) / m.price * 20 : null, v => v.toFixed(1) + ' drinks / $20', 'max');
+U('ethLoonie', 'Alcohol (needs ABV)', 'Pure alcohol (mL) per loonie (more is better)', m => m.eth ? m.eth / m.price : null, v => v.toFixed(1) + ' mL ethanol / loonie', 'max');
+U('sdHour', 'Alcohol (needs ABV)', 'Std drinks per hour worked (set wage in ⚙)', m => drinksOf(m) && settings.wage > 0 ? drinksOf(m) / (m.price / settings.wage) : null, v => v.toFixed(1) + ' drinks / hour worked', 'max', 'wage');
+U('minSd', 'Alcohol (needs ABV)', 'Work minutes per std drink (set wage in ⚙)', m => drinksOf(m) && settings.wage > 0 ? (m.price / drinksOf(m)) / settings.wage * 60 : null,
+  v => v < 60 ? v.toFixed(1) + ' min worked / drink' : (v / 60).toFixed(2) + ' h worked / drink', 'min', 'wage');
 
 volUnit('perKeg', 'Fun', '$ per keg (50 L)', 50000, '/ keg');
 U('canLoonie', 'Fun', 'Cans per loonie (more is better)', m => m.cans / m.price, v => v.toFixed(2) + ' cans / loonie', 'max');
@@ -476,7 +492,12 @@ function readForm() {
   else if (abv !== null && !(abv >= 0 && abv <= 100)) err = 'ABV must be 0–100';
   return { err, v: { name, store: $('#store').value.trim(), cans, ml, price, abv: abv || null } };
 }
+function syncTicker() {
+  const single = num($('#cans').value) === 1;
+  if (single !== tickerSingles) { tickerSingles = single; renderTicker(); }
+}
 function updateLive() {
+  syncTicker();
   const box = $('#live');
   const cans = num($('#cans').value), ml = num($('#ml').value), price = num($('#price').value);
   const abv = num($('#abv').value);
@@ -487,7 +508,7 @@ function updateLive() {
   const m = metrics({ cans, ml, price, abv: abv > 0 ? abv : null });
   const v = u.f(m);
   let h;
-  if (v == null) h = '<div class="sub">' + esc(needHint(u) || 'Enter the ABV to use this unit') + '</div>';
+  if (v == null) h = '<div class="sub">' + esc(u.need && !needMet(u) ? needHint(u) : 'Enter the ABV to use this unit') + '</div>';
   else h = '<div class="big">' + esc(u.fmt(v)) + '</div>';
   h += '<div class="sub">' + money(m.perL) + ' / L · ' + money(m.perCan) + ' per can · ' + m.L.toFixed(2) + ' L total' +
        (m.perSd != null ? ' · ' + money(m.perSd) + ' / std drink' : '') + '</div>';
@@ -565,7 +586,7 @@ function rowHTML(e, best, u, where) {
     h += '<button class="ghost" data-act="edit">Edit price</button>';
   }
   h += '</div></div><div class="nums">';
-  if (val == null) h += '<div class="big">—</div><div class="small">' + esc(needHint(u) ? 'see ⚙ Settings' : 'needs ABV') + '</div>';
+  if (val == null) h += '<div class="big">—</div><div class="small">' + esc(u.need && !needMet(u) ? 'see ⚙ Settings' : 'needs ABV') + '</div>';
   else h += '<div class="big">' + esc(u.fmt(val)) + '</div>';
   if (u.id !== 'perL') h += '<div class="small">' + money(m.perL) + ' / L</div>';
   if (u.id !== 'perCan') h += '<div class="small">' + money(m.perCan) + ' / can</div>';
@@ -780,11 +801,16 @@ $('#importFile').addEventListener('change', ev => {
 });
 
 // ---------- ticker ----------
+let tickerSingles = false;
 function renderTicker() {
   const q = QUOTES.slice();
   for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+  // sprinkle the "singles" quotes in early so they show up within the first couple of minutes
+  if (tickerSingles) [1, 4, 8].forEach((pos, i) => q.splice(pos, 0, SINGLE_QUOTES[i % SINGLE_QUOTES.length]));
   const track = $('#tickerTrack');
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { track.textContent = q[0]; return; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    track.textContent = tickerSingles ? SINGLE_QUOTES[Math.floor(Math.random() * SINGLE_QUOTES.length)] : q[0]; return;
+  }
   const line = q.join('   🍺   ') + '   🍺   ';
   track.innerHTML = '<span></span><span></span>';
   track.children[0].textContent = line; track.children[1].textContent = line;
